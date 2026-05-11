@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Busca Logs Zoho CRM</title>
+  <style>
+    :root {
+      --primary: #3b82f6; --primary-hover: #2563eb;
+      --danger: #ef4444; --danger-hover: #dc2626;
+      --warning: #f59e0b; --warning-hover: #d97706;
+      --success: #10b981; --success-hover: #059669;
+      --bg: #f8fafc; --surface: #ffffff;
+      --text: #1e293b; --text-muted: #64748b;
+      --border: #e2e8f0; --ring: rgba(59, 130, 246, 0.2);
+    }
+    body { width: 550px; margin: 0; padding: 20px; font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); box-sizing: border-box; }
+    .container { background: var(--surface); border-radius: 12px; padding: 24px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); border: 1px solid var(--border); }
+    .header-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--border); padding-bottom: 12px; margin-bottom: 20px; }
+    h3 { margin: 0; color: #0f172a; font-size: 18px; font-weight: 600; }
+    #resetExtensionButton, #popoutButton { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; transition: 0.2s; border-radius: 4px; }
+    #resetExtensionButton:hover { color: var(--danger); background: #fee2e2; }
+    #popoutButton:hover { color: var(--primary); background: #eff6ff; }
+    #resetExtensionButton svg, #popoutButton svg { width: 20px; height: 20px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin: 16px 0 6px 0; color: var(--text); }
+    .keyboard-shortcut { font-size: 11px; color: var(--text-muted); font-weight: normal; margin-left: 4px; }
+    
+    input[type="text"], input[type="date"], input[type="time"], select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; background: var(--surface); transition: all 0.2s; box-sizing: border-box; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--ring); }
+    textarea { resize: vertical; min-height: 80px; }
+    input[type="file"]::file-selector-button { background: var(--bg); border: 1px solid var(--border); padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; margin-right: 12px; color: var(--text); }
+    input[type="file"]::file-selector-button:hover { background: #e2e8f0; }
+
+    .action-buttons-row { display: flex; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+    .action-buttons-row > * { flex: 1; margin: 0; }
+    
+    button, .btn { padding: 10px 16px; font-size: 13px; font-weight: 600; font-family: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; text-decoration: none; }
+    button:hover:not(:disabled), .btn:hover { background: #f1f5f9; }
+    button:active:not(:disabled), .btn:active { transform: scale(0.98); }
+    
+    #searchButton { background: var(--primary); color: white; border: none; padding: 14px; width: 100%; margin-top: 16px; font-size: 14px; }
+    #searchButton:hover { background: var(--primary-hover); }
+    #stopButton { background: var(--danger); color: white; border: none; padding: 14px; width: 100%; margin-top: 16px; font-size: 14px; display: none; }
+    #stopButton:hover { background: var(--danger-hover); }
+    #continueButton { background: var(--warning); color: white; border: none; padding: 14px; width: 100%; margin-top: 8px; font-size: 14px; display: none; }
+    #continueButton:hover { background: var(--warning-hover); }
+    
+    .btn-import { background: #8b5cf6; color: white; border: none; }
+    .btn-import:hover { background: #7c3aed; color: white; }
+    .btn-save { background: #10b981; color: white; border: none; }
+    .btn-save:hover { background: #059669; color: white; }
+    .btn-clear { background: var(--text-muted); color: white; border: none; }
+    .btn-clear:hover { background: #475569; color: white; }
+    .btn-csv { background: #0d9488; color: white; border: none; }
+    .btn-csv:hover { background: #0f766e; color: white; }
+    .btn-excel { background: #0284c7; color: white; border: none; }
+    .btn-excel:hover { background: #0369a1; color: white; }
+    .btn-danger { background: var(--danger); color: white; border: none; }
+    .btn-danger:hover { background: var(--danger-hover); color: white; }
+    
+    .btn-small-success { background: var(--success); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; }
+    .btn-small-success:hover { background: var(--success-hover); }
+    .btn-small-danger { background: var(--danger); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; }
+    .btn-small-danger:hover { background: var(--danger-hover); }
+    .btn-small-primary { background: var(--primary); color: white; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 11px; }
+    .btn-small-primary:hover { background: var(--primary-hover); }
+
+    #customPeriod { display: none; background: var(--bg); padding: 16px; border-radius: 8px; border: 1px solid var(--border); margin-top: 8px; }
+    #customPeriod.active { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .datetime-group { display: flex; flex-direction: column; gap: 8px; }
+    .datetime-group label { margin: 0; font-size: 11px; text-transform: uppercase; color: var(--text-muted); }
+    
+    #status { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 14px; border-radius: 8px; margin: 16px 0; font-size: 13px; font-weight: 500; display: flex; align-items: center; }
+    .info-box { background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 16px; border-radius: 0 8px 8px 0; font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+    .period-info { text-align: center; color: var(--primary); background: #eff6ff; padding: 8px; border-radius: 6px; font-size: 12px; font-weight: 500; margin: 12px 0; }
+    
+    details { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; box-shadow: 0 2px 4px rgba(0,0,0,0.02); transition: all 0.2s ease; overflow: hidden; }
+    details:hover { box-shadow: 0 6px 12px rgba(0,0,0,0.06); border-color: #cbd5e1; }
+    details > summary { padding: 14px 16px; background: #f8fafc; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: space-between; font-size: 14px; list-style: none; border-bottom: 1px solid transparent; transition: background 0.2s; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary::after { content: '▼'; font-size: 10px; color: var(--text-muted); transition: 0.2s; }
+    details[open] > summary::after { transform: rotate(180deg); }
+    details[open] > summary { border-bottom: 1px solid var(--border); background: var(--surface); }
+    details > summary:hover { background: #f1f5f9; color: var(--primary); }
+    details > div { padding: 16px; }
+    
+    .function-search-container { position: relative; }
+    #functionSuggestions { position: absolute; top: 100%; left: 0; right: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); max-height: 200px; overflow-y: auto; z-index: 50; display: none; margin-top: 4px; }
+    #functionSuggestions li { padding: 10px 12px; font-size: 13px; cursor: pointer; border-bottom: 1px solid var(--bg); list-style: none; }
+    #functionSuggestions li:hover, #functionSuggestions li.selected { background: #eff6ff; color: var(--primary); }
+    
+    .template-item, .function-list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; background: var(--surface); }
+    .template-item:hover { border-color: #cbd5e1; }
+    .template-item span { font-size: 13px; font-weight: 500; }
+    .template-item div { display: flex; gap: 6px; }
+    
+    .function-list, .template-list { max-height: 260px; overflow-y: auto; padding-right: 4px; margin-top: 8px; }
+    
+    .function-chip { background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 6px 10px; border-radius: 6px; font-size: 12px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 4px; }
+    .function-chip button { background: none; border: none; color: #ef4444; cursor: pointer; padding: 0; font-size: 16px; font-weight: bold; line-height: 1; display: flex; align-items: center; justify-content: center; transition: 0.2s; }
+    .function-chip button:hover { color: #dc2626; transform: scale(1.2); }
+    
+    #results-container { margin-top: 24px; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; max-height: 450px; font-family: 'Consolas', 'Monaco', monospace; font-size: 12px; margin: 0; white-space: pre-wrap; word-break: break-word; border: 1px solid #1e293b; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
+    pre::-webkit-scrollbar { width: 8px; height: 8px; }
+    pre::-webkit-scrollbar-track { background: #0f172a; border-radius: 4px; }
+    pre::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    pre::-webkit-scrollbar-thumb:hover { background: #475569; }
+    .result-actions { display: flex; gap: 8px; margin-left: auto; }
+    .result-action-btn { background: var(--surface); border: 1px solid var(--border); color: var(--text-muted); padding: 6px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .result-action-btn:hover { background: #e2e8f0; color: #0f172a; }
+    
+    .json-tree { font-family: 'Consolas', 'Monaco', monospace; font-size: 13px; line-height: 1.6; color: var(--text); }
+    .json-tree-node { margin-top: 4px; }
+    .json-tree-toggle { cursor: pointer; color: var(--text-muted); display: inline-block; width: 18px; text-align: center; margin-right: 4px; font-size: 11px; transition: 0.2s; }
+    .json-tree-toggle:hover { color: #0f172a; transform: scale(1.1); }
+    .json-tree-key { color: #7c3aed; font-weight: 600; }
+    .json-tree-value-string { color: #059669; }
+    .json-tree-value-number { color: #ea580c; }
+    .json-tree-value-boolean { color: #2563eb; }
+    .json-tree-value-null { color: #94a3b8; font-style: italic; }
+    
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="header-top">
+      <h3>Busca de Logs - Zoho CRM</h3>
+      <div style="display: flex; gap: 8px;">
+        <button id="popoutButton" title="Abrir em janela flutuante" aria-label="Janela flutuante">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/>
+          </svg>
+        </button>
+        <button id="resetExtensionButton" title="Zerar todas as informações da extensão (Ctrl+Shift+R)" aria-label="Resetar extensão">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M13 3h-2v10h2V3zm4.83 2.17l-1.42 1.42C17.99 7.86 19 9.81 19 12c0 3.87-3.13 7-7 7s-7-3.13-7-7c0-2.19 1.01-4.14 2.58-5.42L6.17 5.17C4.23 6.82 3 9.26 3 12c0 4.97 4.03 9 9 9s9-4.03 9-9c0-2.74-1.23-5.18-3.17-6.83z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <label for="functionSearchInput">Selecione as Funções (busque e clique para adicionar):</label>
+    <div class="function-search-container">
+      <input type="text" id="functionSearchInput" placeholder="Digite o nome da função e clique na sugestão..."
+        autocomplete="off">
+      <div id="functionSuggestions" role="listbox"></div>
+    </div>
+    <div id="selectedFunctionsList" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; margin-bottom: 12px;"></div>
+
+    <details id="templatesDetails" style="margin-bottom: 16px;">
+      <summary style="display: flex; align-items: center;">
+        <span style="flex-grow: 1;">📂 Grupos de Funções Salvos</span>
+        <button id="saveTemplateButton" class="btn-small-success" style="margin-right: 8px;">💾 Salvar Grupo</button>
+      </summary>
+      <div id="templatesList" class="template-list" style="margin-top: 0; max-height: 140px; padding: 4px 8px; background: transparent;"></div>
+    </details>
+
+    <label for="searchTerm">Buscar Valores: <span class="keyboard-shortcut">(Ctrl+Enter para buscar)</span></label>
+    <div class="action-buttons-row">
+      <textarea id="searchTerm" placeholder="Um ou mais valores, separados por vírgula ou linha..." rows="3" autocomplete="off"></textarea>
+    </div>
+    
+    <div class="action-buttons-row">
+      <label for="importIdsFile" class="btn btn-import">
+        📁 Importar IDs
+      </label>
+      <input type="file" id="importIdsFile" accept=".txt,.csv" style="display: none;">
+    </div>
+
+    <label for="periodSelector">Período de Busca:</label>
+    <select id="periodSelector">
+      <option value="past_24_hours">Últimas 24 horas</option>
+      <option value="today">Hoje</option>
+      <option value="yesterday">Ontem</option>
+      <option value="past_week">Última Semana</option>
+      <option value="past_month">Último Mês</option>
+      <option value="custom">Personalizado</option>
+    </select>
+
+    <div class="custom-period" id="customPeriod">
+      <div class="datetime-group">
+        <label for="startDate">Data/Hora Início:</label>
+        <input type="date" id="startDate">
+        <input type="time" id="startTime" value="00:00">
+      </div>
+      <div class="datetime-group">
+        <label for="endDate">Data/Hora Fim:</label>
+        <input type="date" id="endDate">
+        <input type="time" id="endTime" value="23:59">
+      </div>
+    </div>
+
+    <div class="period-info" id="periodInfo"></div>
+
+    <label for="contentSearchInput">🔍 Buscar no Conteúdo dos Logs: <span class="keyboard-shortcut">(Ctrl+F)</span></label>
+    <input type="text" id="contentSearchInput" placeholder="Digite para filtrar logs pelos valores encontrados..." autocomplete="off">
+
+    <button id="searchButton">Realizar Busca de Logs <span class="keyboard-shortcut">(Ctrl+Enter)</span></button>
+    <button id="stopButton">Parar Busca <span class="keyboard-shortcut">(Esc)</span></button>
+    <div id="status">Pronto para buscar logs.</div>
+    
+    <div class="action-buttons-row">
+      <button id="clearButton" class="btn btn-clear" title="Limpar resultados da tela (Ctrl+L)">Limpar Resultados</button>
+      <button id="exportCsvButton" class="btn btn-csv">📊 Exportar CSV</button>
+      <button id="exportExcelButton" class="btn btn-excel">📈 Exportar Excel</button>
+    </div>
+
+    <div id="results-container"></div>
+
+    <details style="margin-top: 20px;">
+      <summary>⚙️ Configurações</summary>
+      
+      <details>
+        <summary>📜 Histórico de Buscas</summary>
+        <div class="info-box">
+          Histórico das últimas buscas realizadas. Clique para reexecutar.
+        </div>
+        <button id="clearHistoryButton" class="btn btn-danger" style="margin-bottom: 8px;">
+          🗑️ Limpar Histórico
+        </button>
+        <div id="historyList" class="template-list"></div>
+      </details>
+      
+      <details open>
+        <summary>🔍 Configurações de Busca em Logs</summary>
+        <div class="info-box">
+          Defina os nomes das chaves JSON onde a busca de logs irá procurar os valores.
+        </div>
+        <label for="directIdFieldsInput">Chaves de valores (nível principal):</label>
+        <input type="text" id="directIdFieldsInput" placeholder="Ex: IdentificadorPedido,CrmId,IdExterno"
+          autocomplete="off">
+        <label for="nestedJsonFieldsInput">Chaves de objetos:</label>
+        <input type="text" id="nestedJsonFieldsInput" placeholder="Ex: Data,DetalhesDoPedido" autocomplete="off">
+      </details>
+
+      <details>
+        <summary>⚡ Gerenciamento de Funções do Zoho</summary>
+        <div class="info-box">
+          Gerencie as funções do Zoho que podem ser usadas na busca de logs.
+        </div>
+        <button id="importFunctionsButton">Importar Funções do Zoho</button>
+        <label for="newFunctionId">ID da Nova Função:</label>
+        <input type="text" id="newFunctionId" placeholder="Ex: 694821000000046003" autocomplete="off">
+        <label for="newFunctionName">Nome da Nova Função:</label>
+        <input type="text" id="newFunctionName" placeholder="Ex: Leads B2C" autocomplete="off">
+        <button id="addFunctionButton">Adicionar Função</button>
+        <label style="margin-top: 16px;">Funções Configuradas:</label>
+        <div id="configuredFunctionsList" class="function-list"></div>
+      </details>
+
+      <details>
+        <summary>💾 Backup e Restauração</summary>
+        <div class="info-box">
+          Exporte ou importe suas configurações para backup ou para usar em outro navegador.
+        </div>
+        <div class="config-action-buttons">
+          <button id="exportConfigButton">Exportar</button>
+          <label for="importConfigFile" id="importConfigButton">Importar</label>
+          <input type="file" id="importConfigFile" accept=".json">
+        </div>
+      </details>
+      
+      <button id="saveConfigButton">Salvar Todas as Configurações</button>
+    </details>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+
+</html>

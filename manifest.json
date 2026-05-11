@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Busca Logs Zoho CRM",
+  "version": "5.0.0",
+  "description": "Busca logs específicos na API do Zoho CRM com recursos avançados",
+  "permissions": [
+    "cookies",
+    "storage",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://crm.zoho.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Busca Logs Zoho",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
